@@ -1,0 +1,17 @@
+import React from "react";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import FrontPage from "./pages/Frontpage";
+import Dashboard from "./pages/Dashboard";
+import Cashier from "./pages/Cashier"; // agar bana rakha hai
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<FrontPage />} />
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/cashier" element={<Cashier />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}

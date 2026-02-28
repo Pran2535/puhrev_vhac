@@ -1,0 +1,159 @@
+.student-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.student-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #f0f0f0;
+    margin-bottom: 15px;
+}
+
+.student-name {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #333;
+    margin: 0;
+}
+
+.student-name i {
+    color: #4CAF50;
+    margin-right: 8px;
+}
+
+.student-room {
+    background: #4CAF50;
+    color: white;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+.student-room i {
+    margin-right: 5px;
+}
+
+/* Order Items Section */
+.order-items-section {
+    margin: 15px 0;
+}
+
+.order-items-section h4 {
+    font-size: 1rem;
+    color: #666;
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+.order-items-section h4 i {
+    color: #FF9800;
+    margin-right: 8px;
+}
+
+.items-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.item-detail {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: #f9f9f9;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+}
+
+.item-name {
+    flex: 1;
+    color: #333;
+    font-weight: 500;
+}
+
+.item-qty {
+    color: #666;
+    font-weight: 600;
+    margin: 0 12px;
+    min-width: 40px;
+    text-align: center;
+}
+
+.item-price {
+    color: #4CAF50;
+    font-weight: 700;
+    min-width: 80px;
+    text-align: right;
+}
+
+.no-items {
+    color: #999;
+    font-style: italic;
+    text-align: center;
+    padding: 10px;
+}
+
+/* Card Footer */
+.card-footer {
+    margin-top: 15px;
+    padding-top: 12px;
+    border-top: 2px solid #f0f0f0;
+}
+
+.student-amount {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #333;
+    margin: 0 0 12px 0;
+    text-align: center;
+}
+
+.student-amount i {
+    color: #4CAF50;
+    margin-right: 5px;
+}
+
+.confirm-btn {
+    width: 100%;
+    padding: 12px;
+    background: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.3s, transform 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.confirm-btn:hover {
+    background: #45a049;
+    transform: scale(1.02);
+}
+
+.confirm-btn:active {
+    transform: scale(0.98);
+}
+
+.confirm-btn i {
+    font-size: 1.1rem;
+}

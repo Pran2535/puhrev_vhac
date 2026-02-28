@@ -1,0 +1,169 @@
+import React, { useEffect, useState } from "react";
+import Sidebar from "../components/Sidebar";
+import StudentCard from "../components/StudentCard";
+import Chatbot from "../components/Chatbot";
+import axios from "axios";
+import "../Dash.css"; 
+
+const API = "http://localhost:5000/api/orders";
+
+export default function Dashboard() {
+  const [pendingOrders, setPendingOrders] = useState([]);
+  const [loadingText, setLoadingText] = useState("Loading pending orders...");
+  const [search, setSearch] = useState("");
+  const [showPast, setShowPast] = useState(false);
+  const [pastBills, setPastBills] = useState([]);
+
+  // Fetch pending orders from backend
+  const fetchPendingOrders = async () => {
+    try {
+      const res = await axios.get(`${API}?status=Pending`);
+      // Filter to only show pending orders (extra safety check)
+      const pending = (res.data || []).filter(o => o.status === "Pending");
+      setPendingOrders(pending);
+      setLoadingText(pending.length > 0 
+        ? "Pending orders loaded. Confirm orders as needed." 
+        : "No pending orders at the moment.");
+    } catch (err) {
+      console.error(err);
+      setLoadingText("Error loading orders.");
+    }
+  };
+
+  useEffect(() => {
+    fetchPendingOrders();
+    
+    // Refresh pending orders every 5 seconds
+    const interval = setInterval(fetchPendingOrders, 5000);
+    
+    return () => clearInterval(interval);
+  }, []);
+
+  // Confirm order using PATCH request
+  const confirmOrder = async (orderId) => {
+    const order = pendingOrders.find(o => o._id === orderId);
+    if (!order) return;
+
+    try {
+      setLoadingText(`Confirming order for ${order.username}...`);
+      
+      // PATCH request to update status
+      await axios.patch(`${API}/${orderId}`, { status: "Confirmed" });
+
+      // Immediately remove from pending list (don't wait for refresh)
+      setPendingOrders(prev => prev.filter(o => o._id !== orderId));
+      
+      alert(`✅ Order confirmed for ${order.username} (Room ${order.roomNo})`);
+      setLoadingText(pendingOrders.length - 1 > 0 
+        ? "Order confirmed! Remaining pending orders shown." 
+        : "Order confirmed! No more pending orders.");
+      
+      // Refresh pending orders after 1 second
+      setTimeout(fetchPendingOrders, 1000);
+    } catch (err) {
+      console.error(err);
+      alert("❌ Error confirming order: " + (err?.response?.data?.message || err.message));
+      setLoadingText("Error processing order.");
+      // Revert on error by refreshing
+      fetchPendingOrders();
+    }
+  };
+
+  const fetchPastBills = async () => {
+    try {
+      const res = await axios.get(`${API}?status=Confirmed`);
+      setPastBills(res.data || []);
+      setShowPast(true);
+    } catch (err) {
+      alert("Failed to fetch past bills: " + (err?.message || err));
+    }
+  };
+
+  const filtered = pendingOrders.filter(o =>
+    o.username.toLowerCase().includes(search.toLowerCase()) ||
+    o.roomNo.toString().includes(search)
+  );
+
+  return (
+    <div className="dashboard">
+      <Sidebar
+        onShowPastBills={fetchPastBills}
+        onSendBill={() => alert("Bill sent to cashier successfully!")}
+        onNotify={() => alert("Notification to students sent successfully!")}
+      />
+
+      <main className="dashboard-main">
+        <div className="dashboard-header">
+          <h1>Student Bills</h1>
+          <input
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            className="search-input"
+            placeholder="Search student..."
+          />
+        </div>
+
+        {!showPast ? (
+          <>
+            <div className="student-grid">
+              {filtered.length > 0 ? (
+                filtered.map(order => (
+                  <StudentCard 
+                    key={order._id} 
+                    student={{
+                      id: order._id,
+                      name: order.username,
+                      room: order.roomNo,
+                      amount: order.totalAmount.toFixed(2),
+                      items: order.items
+                    }} 
+                    onConfirm={() => confirmOrder(order._id)} 
+                  />
+                ))
+              ) : (
+                <p className="no-orders">No pending orders found.</p>
+              )}
+            </div>
+
+            <div className="bill-section">
+              <p className="loading-text">{loadingText}</p>
+            </div>
+          </>
+        ) : (
+          <div className="past-bills">
+            <div className="past-header">
+              <button onClick={() => setShowPast(false)} className="back-btn">⬅ Back to Live Orders</button>
+              <h2>Past Bills (Confirmed)</h2>
+            </div>
+
+            <div className="past-grid">
+              {pastBills.length > 0 ? (
+                pastBills.map(order => (
+                  <div className="past-card" key={order._id}>
+                    <h3>{order.username} (Room {order.roomNo})</h3>
+                    <div className="past-items">
+                      {order.items?.map((item, idx) => (
+                        <div className="past-item" key={idx}>
+                          <span>{item.name} x {item.quantity}</span>
+                          <span>₹{(item.quantity * item.price).toFixed(2)}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="past-total">Total: ₹{order.totalAmount.toFixed(2)}</div>
+                    <small className="order-date">
+                      {new Date(order.createdAt).toLocaleString('en-IN')}
+                    </small>
+                  </div>
+                ))
+              ) : (
+                <p>No confirmed orders yet.</p>
+              )}
+            </div>
+          </div>
+        )}
+      </main>
+
+      <Chatbot />
+    </div>
+  );
+}

@@ -11,8 +11,6 @@ const PuBot = () => {
 
   const messagesEndRef = useRef(null);
 
-  // 👉 DIRECT API KEY (no env)
-  const GROQ_API_KEY = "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";
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });

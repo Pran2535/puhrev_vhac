@@ -11,8 +11,6 @@ const PuBot = () => {
 
   const messagesEndRef = useRef(null);
 
-  // 👉 DIRECT API KEY (no env)
-  const GROQ_API_KEY = "YOUR_DIRECT_API_KEY_HERE";
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
